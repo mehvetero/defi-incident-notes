@@ -41,6 +41,8 @@ I am spending more time on upgrade-safety patterns now. The deprecated-package c
 
 Term Finance ($8.5M, Aug 2026) is the first non-Sui, non-smart-contract-bug entry here. It earns its place because the attack class — governance takeover via thin token markets — is not chain-specific. Any protocol that gates vault control behind a governance vote with low participation is carrying the same risk. The code was clean; the electorate was empty. $951 bought the country.
 
+A side note from running a linter against three published MoveBit audit reports (Bucket, Scallop, NAVI — 42 findings total): roughly 79% of what the auditors flagged was business logic, design flaws, and state-ordering bugs that no syntax-level tool can reach. The remaining 21% — mostly access control and arithmetic checks — overlaps with what a machine catches. The interesting column is the reverse: the tool surfaced arithmetic sites (unchecked multiplication, missing zero-guards, unsafe downcasts) the reports did not mention. On Move, these are availability risks rather than fund-loss risks, because the VM aborts on overflow instead of wrapping. Different severity class from the same pattern on EVM, but still worth finding before someone hits them in production.
+
 
 
 
