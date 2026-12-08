@@ -19,6 +19,7 @@ Personal notes from studying DeFi security incidents. Each file covers one incid
 | Term Finance | Aug 2026 | $8.5M | Governance takeover — $951 bought 90.66% voting power, drained vaults through legitimate proposals | [term-finance.md](term-finance.md) |
 | rsETH Safe | Sep 2026 | $7.73M | Custom Safe module authorization bypass — MEV bot front-ran attacker | [rseth-safe.md](rseth-safe.md) |
 | ApeChain | Dec 2026 | 138M APE | Native yield doubled via CREATE2/SELFDESTRUCT; adapter paid the message | [apechain.md](apechain.md) |
+| MSTFinance | Dec 2026 | 1,371,736.362191792326398116 USDT | `recycle` pulls MST from the pair, then `sync` | [mstfinance.md](mstfinance.md) |
 
 ## Observations
 
@@ -46,6 +47,8 @@ Term Finance ($8.5M, Aug 2026) is the first non-Sui, non-smart-contract-bug entr
 rsETH Safe ($7.73M, Sep 2026) is the second EVM entry here and the first where the attacker lost to an MEV bot. The vulnerability — a Safe module authorization bypass — is straightforward. The setup is what matters: $7.73M behind a 1-of-3 Safe with custom modules whose source code was never published. The module had full execution rights on the Safe. One authorization bug and the entire balance drains atomically. Safe modules are as powerful as the Safe itself, and unverified modules holding millions are a class of operational risk that doesn't get enough attention.
 
 ApeChain (Dec 2026) is the next EVM entry. 138,000,000 APE left ApeCoinStaking through ApeOFTAdapter. The adapter was not the bug. The balance behind the message was native, and the call trace steps it from 1 to 2^27 with CREATE2 and SELFDESTRUCT. Quit says the bug is ApeChain's native yield. The chain source is not public, so that part stays his account. The Ethereum release is what I checked. I did not total the ETH from the sales.
+
+MSTFinance (Dec 7, 2026) is one BNB Chain transaction, `0x3ac3421f8ab51bf874173eabfe29c675a844cd79c56478e99ab636cc012318ea`. `recycle` moves MST from the official pair to finance and calls `sync`. The next `Sync` keeps the USDT reserve and drops the MST reserve by the recycled amount, 68,487,148.784956707998839119. USDT transfers out of the pair net to 1,371,736.362191792326398116. I did not price that in dollars, and I did not read the oracle observations that sized the MST payout.
 
 A side note from running a linter against three published MoveBit audit reports (Bucket, Scallop, NAVI — 42 findings total): roughly 79% of what the auditors flagged was business logic, design flaws, and state-ordering bugs that no syntax-level tool can reach. The remaining 21% — mostly access control and arithmetic checks — overlaps with what a machine catches. The interesting column is the reverse: the tool surfaced arithmetic sites (unchecked multiplication, missing zero-guards, unsafe downcasts) the reports did not mention. On Move, these are availability risks rather than fund-loss risks, because the VM aborts on overflow instead of wrapping. Different severity class from the same pattern on EVM, but still worth finding before someone hits them in production.
 
